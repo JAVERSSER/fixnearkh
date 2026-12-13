@@ -140,7 +140,8 @@ begin
         select x.id, x.sender_id,
                case when x.sender_id = v_conv.customer_id then 'customer' else 'technician' end as sender_role,
                x.message_type, x.body, x.storage_path, x.mime_type, x.file_size, x.duration_ms,
-               x.lat, x.lng, x.created_at, x.read_at, x.reply_to_id
+               x.lat, x.lng, x.created_at, x.read_at,
+               (to_jsonb(x) ->> 'reply_to_id')::uuid as reply_to_id  -- column exists only after 0019
         from public.messages x
         where x.conversation_id = v_conv.id
         order by x.created_at desc

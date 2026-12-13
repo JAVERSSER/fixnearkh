@@ -1,6 +1,7 @@
 -- ─────────────────────────────────────────────────────────────
 -- FixNear KH — keep deleted chat messages for admins
 -- Run in Supabase Dashboard → SQL Editor after 0029. Safe to re-run.
+-- Works with or without 0019 (message replies): reply_to_id is read only if it exists.
 --
 -- Customers and technicians still delete a message "for both people": it
 -- disappears from their chat exactly as before. Behind the scenes:
@@ -50,7 +51,7 @@ begin
   insert into public.deleted_messages (id, conversation_id, sender_id, message_type, body, storage_path, mime_type, file_size,
                                        duration_ms, lat, lng, reply_to_id, created_at, read_at, deleted_by)
   values (old.id, old.conversation_id, old.sender_id, old.message_type, old.body, old.storage_path, old.mime_type, old.file_size,
-          old.duration_ms, old.lat, old.lng, old.reply_to_id, old.created_at, old.read_at, auth.uid())
+          old.duration_ms, old.lat, old.lng, (to_jsonb(old) ->> 'reply_to_id')::uuid, old.created_at, old.read_at, auth.uid())
   on conflict (id) do nothing;
   return old;
 end;
@@ -188,7 +189,7 @@ begin
                case when a.sender_id = v_conv.customer_id then 'customer' else 'technician' end as sender_role
         from (
           select x.id, x.sender_id, x.message_type, x.body, x.storage_path, x.mime_type, x.file_size, x.duration_ms,
-                 x.lat, x.lng, x.created_at, x.read_at, x.reply_to_id, null::timestamptz as deleted_at
+                 x.lat, x.lng, x.created_at, x.read_at, (to_jsonb(x) ->> 'reply_to_id')::uuid as reply_to_id, null::timestamptz as deleted_at
           from public.messages x where x.conversation_id = v_conv.id
           union all
           select d.id, d.sender_id, d.message_type, d.body, d.storage_path, d.mime_type, d.file_size, d.duration_ms,
