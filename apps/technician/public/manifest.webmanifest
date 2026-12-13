@@ -1,0 +1,9 @@
+{
+  "name": "FixNear Pro",
+  "short_name": "FixNear Pro",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F9F8",
+  "theme_color": "#0F3D2E",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

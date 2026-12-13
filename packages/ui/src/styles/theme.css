@@ -1,0 +1,132 @@
+/*
+ * FixNear KH design tokens (Tailwind v4).
+ * Each app imports this after `@import "tailwindcss"`.
+ */
+@theme {
+  /* Brand */
+  --color-brand: #176b46;
+  --color-brand-hover: #125a3a;
+  --color-brand-deep: #0f3d2e;
+  --color-mint: #b9f3d0;
+  --color-mint-soft: #e8f8ee;
+
+  /* Neutrals */
+  --color-bg: #f7f9f8;
+  --color-surface: #ffffff;
+  --color-sunken: #eff3f1;
+  --color-ink: #1c2521;
+  --color-ink-muted: #56645d;
+  --color-ink-subtle: #86938c;
+  --color-line: #e5ece8;
+  --color-line-strong: #d3ddd8;
+
+  /* Status (kept deliberately muted) */
+  --color-info: #2f5d8a;
+  --color-info-soft: #e7eff7;
+  --color-warning: #94600f;
+  --color-warning-soft: #fbf1df;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-success: #176b46;
+  --color-success-soft: #e8f8ee;
+
+  /* Availability */
+  --color-online: #22a35f;
+  --color-busy: #d18b1f;
+  --color-away: #8a99a8;
+  --color-offline: #b7c1bc;
+
+  --font-sans: var(--font-inter), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
+  --font-khmer-ui: var(--font-khmer), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-xs: 0 1px 2px rgb(15 61 46 / 0.05);
+  --shadow-card: 0 1px 2px rgb(15 61 46 / 0.04), 0 2px 8px -2px rgb(15 61 46 / 0.06);
+  --shadow-float: 0 4px 12px -2px rgb(15 61 46 / 0.12), 0 12px 32px -8px rgb(15 61 46 / 0.16);
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --animate-fade-in: fade-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  --animate-pop-in: pop-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  --animate-wave: wave 0.9s ease-in-out infinite;
+  @keyframes wave {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.45); }
+  }
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  @keyframes typing-dot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+    30% { transform: translateY(-3px); opacity: 1; }
+  }
+  --animate-pulse-ring: pulse-ring 2s ease-out infinite;
+  @keyframes pulse-ring {
+    0% { transform: scale(0.6); opacity: 0.7; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Pages scroll up and down only: anything a few pixels too wide is cut off
+     instead of letting the whole page slide sideways on a phone. `clip` (not
+     `hidden`) keeps position: sticky working; `hidden` is the fallback for old Safari.
+     Tables and chip rows that need to scroll sideways keep their own overflow-x-auto. */
+  html, body {
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+  body { max-width: 100%; }
+  /* Khmer script needs a Khmer-first stack and more line height. */
+  html[lang="km"] body { font-family: var(--font-khmer-ui); line-height: 1.7; }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  ::selection { background: var(--color-mint); }
+  /* Every disabled control reads as unavailable, even hand-rolled ones. */
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  fieldset:disabled button {
+    cursor: not-allowed;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* MapLibre controls restyled to match the system */
+.maplibregl-ctrl-attrib { font-size: 10px; background: rgb(255 255 255 / 0.8) !important; border-radius: 6px 0 0 0; }
+.maplibregl-ctrl-attrib a { color: var(--color-ink-muted) !important; }
+.maplibregl-canvas:focus-visible { outline: none; }

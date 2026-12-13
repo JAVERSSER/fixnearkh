@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "../../../packages/ui/src/styles/theme.css";
+@source "../../../packages/ui/src";
+
+/* Top loading bar for slow page changes (components/slow-navigation-guard.tsx). */
+@keyframes slow-nav {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}

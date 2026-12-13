@@ -1,0 +1,18 @@
+{
+  "name": "fixnear-kh",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:customer": "turbo run dev --filter=@fixnear/customer",
+    "dev:technician": "turbo run dev --filter=@fixnear/technician",
+    "dev:admin": "turbo run dev --filter=@fixnear/admin",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13",
+    "typescript": "5.9.3"
+  }
+}

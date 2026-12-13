@@ -1,0 +1,29 @@
+{
+  "name": "@fixnear/supabase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./src/client.ts",
+    "./env": "./src/env.ts",
+    "./server": "./src/server.ts",
+    "./proxy": "./src/proxy.ts",
+    "./service": "./src/service.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
+    "server-only": "0.0.1"
+  },
+  "peerDependencies": {
+    "next": "16.4.6"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "next": "16.4.6",
+    "typescript": "5.9.3"
+  }
+}

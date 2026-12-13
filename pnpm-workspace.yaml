@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+minimumReleaseAgeExclude:
+  - "@hookform/resolvers@7.0.9"
+  - lucide-react@1.79.0
+  - recharts@3.11.1

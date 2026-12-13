@@ -1,0 +1,37 @@
+{
+  "name": "@fixnear/admin",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "map-worker": "node ../../packages/ui/scripts/copy-map-worker.mjs public/maplibre",
+    "predev": "pnpm run map-worker",
+    "prebuild": "pnpm run map-worker",
+    "dev": "next dev -p 3002",
+    "build": "next build",
+    "start": "next start -p 3002",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fixnear/core": "workspace:*",
+    "@fixnear/mock-data": "workspace:*",
+    "@fixnear/supabase": "workspace:*",
+    "@fixnear/ui": "workspace:*",
+    "@hookform/resolvers": "7.0.9",
+    "@tanstack/react-table": "8.21.3",
+    "lucide-react": "1.79.0",
+    "motion": "14.14.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}
