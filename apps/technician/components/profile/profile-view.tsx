@@ -9,7 +9,7 @@ import { SignOutButton } from "@/components/session-redirect";
 import { LocationPicker } from "./location-picker";
 import { ProfileForm } from "./profile-form";
 
-type Props = { technician: Technician & { verificationStatus: VerificationStatus }; email: string };
+type Props = { technician: Technician & { verificationStatus: VerificationStatus }; email: string; leaderboard?: React.ReactNode };
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
   return (
@@ -20,7 +20,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
   );
 }
 
-export function ProfileView({ technician: me, email }: Props) {
+export function ProfileView({ technician: me, email, leaderboard }: Props) {
   const { t, locale } = useLocale();
   const v = VERIFICATION_META[me.verificationStatus];
 
@@ -46,6 +46,8 @@ export function ProfileView({ technician: me, email }: Props) {
           <Stat icon={<Clock3 />} label={t("prof.response")} value={me.responseMinutes ? t("prof.minutes", { n: me.responseMinutes }) : "—"} />
         </div>
       </Card>
+
+      {leaderboard}
 
       <Card className="p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">

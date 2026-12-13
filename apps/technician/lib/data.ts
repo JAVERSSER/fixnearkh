@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { TECHNICIAN_JOB_SELECT, toTechnicianJob, toTechnician, type JobRow, type TechnicianRow, type VerificationStatus } from "@fixnear/core";
+import { DEFAULT_REWARD_TOP_N, REWARD_MIN_RATINGS, TECHNICIAN_JOB_SELECT, currentMonthKey, toLeaderboardEntry, toTechnicianJob, toTechnician, type JobRow, type LeaderboardEntry, type LeaderboardRow, type TechnicianRow, type VerificationStatus } from "@fixnear/core";
 import { MOCK_TECH_EARNINGS, MOCK_TECH_NOTIFICATIONS } from "@fixnear/mock-data";
 import { createClient } from "@fixnear/supabase/server";
 
@@ -226,4 +226,22 @@ export async function getMyDiscountsOwed(): Promise<DiscountOwed | null> {
     collected: round(items.filter((i) => i.paidOutAt).reduce((a, i) => a + i.discount, 0)),
     items,
   };
+}
+
+/**
+ * This month's ranking by customer stars (0030_job_ratings.sql). The top
+ * REWARD_TOP_N get a FixNear KH reward. Null until the migration is run.
+ */
+export async function getMonthlyLeaderboard(): Promise<{ month: string; topN: number; entries: LeaderboardEntry[] } | null> {
+  const supabase = await createClient();
+  const month = currentMonthKey();
+  const [board, top] = await Promise.all([
+    supabase.rpc("top_rated_technicians", { p_month: `${month}-01`, p_min_ratings: REWARD_MIN_RATINGS, p_limit: 50 }),
+    supabase.rpc("reward_top_n", { p_month: `${month}-01` }),
+  ]);
+  if (board.error?.code === "PGRST202") return null;
+  if (board.error) fail("the top technicians", board.error);
+  // Before 0031 is run there is no admin setting yet: use the default.
+  const topN = top.error ? DEFAULT_REWARD_TOP_N : Number(top.data);
+  return { month, topN, entries: (board.data as LeaderboardRow[]).map(toLeaderboardEntry) };
 }

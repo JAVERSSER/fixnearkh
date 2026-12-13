@@ -80,6 +80,10 @@ export interface JobRow {
   /** Added by 0026_checkout_discounts.sql: what the customer saved at confirm, and from which promotion/coupon. */
   discount_amount?: number | string | null;
   discount_label?: string | null;
+  /** Added by 0030_job_ratings.sql: the customer's stars (1–5) and comment after confirming. */
+  customer_rating?: number | null;
+  customer_review?: string | null;
+  rated_at?: string | null;
   created_at: string;
   technician?: { name: string } | null;
 }
@@ -155,6 +159,10 @@ export type JobWithDetails = Job & {
   discount: number;
   /** The promotion title or coupon code that gave the discount. */
   discountLabel?: string;
+  /** The customer's rating of the technician for this job (1–5), once they rated it. */
+  customerRating?: number;
+  customerReview?: string;
+  ratedAt?: string;
 };
 
 /** The job's map position: stored coordinates (0023), else a GPS-pin address. */
@@ -194,6 +202,9 @@ export function toJob(r: JobRow): JobWithDetails {
     confirmedAt: r.confirmed_at ?? undefined,
     discount: Number(r.discount_amount ?? 0),
     discountLabel: r.discount_label ?? undefined,
+    customerRating: r.customer_rating ?? undefined,
+    customerReview: r.customer_review ?? undefined,
+    ratedAt: r.rated_at ?? undefined,
   };
 }
 

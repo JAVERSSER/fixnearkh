@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { MessageCircle, Phone, XCircle } from "lucide-react";
+import { MessageCircle, Phone, Star, XCircle } from "lucide-react";
 import { canCustomerCancel, formatUsd, type Job, type JobStatus, type JobWithDetails, type LatLng } from "@fixnear/core";
-import { EmptyState, JobCard, Tabs, buttonClasses } from "@fixnear/ui";
+import { EmptyState, JobCard, Stars, Tabs, buttonClasses } from "@fixnear/ui";
 import { useLocale } from "@fixnear/ui/i18n";
 import { MobilePageHeader } from "./customer-shell";
 import { CancelRequestDialog } from "./cancel-request-dialog";
 import { WorkReport } from "./work-report";
 import { ConfirmJob } from "./confirm-job";
+import { RateJobDialog } from "./rate-job";
 import { CustomerJobSteps } from "./customer-job-steps";
 import { LiveTracking, TRACKED_STATUSES } from "./live-tracking";
 
@@ -41,6 +42,8 @@ export function CustomerJobs({ jobs, photos = {}, origin }: { jobs: Job[]; photo
   const focusJob = params.get("job");
   const [tab, setTab] = useState<Tab>(paramTab && TABS.includes(paramTab) ? paramTab : "active");
   const [cancelling, setCancelling] = useState<Job>();
+  // Opens right after confirming, and from "Rate" on a completed job.
+  const [rating, setRating] = useState<Job>();
 
   // Follow the alert's link (or the automatic switch) to the finished job.
   useEffect(() => {
@@ -92,14 +95,14 @@ export function CustomerJobs({ jobs, photos = {}, origin }: { jobs: Job[]; photo
               }
               actions={
                 job.status === "awaiting_confirmation" ? (
-                  <ConfirmJob job={job} />
+                  <ConfirmJob job={job} onConfirmed={() => setRating(job)} />
                 ) : job.status === "disputed" ? (
                   <p className="text-xs text-ink-muted"><span className="font-medium text-danger">{t("confirm.disputedLabel")}</span>{(job as JobWithDetails).disputeReason ? `: ${(job as JobWithDetails).disputeReason}` : ""}</p>
                 ) : job.status === "cancelled" && (job as JobWithDetails).cancelledBy === "system" ? (
                   <p className="text-xs text-ink-muted">{t("cj.closedTaken")}</p>
-                ) : job.status === "completed" && (job as JobWithDetails).discount > 0 ? (
-                  <p className="text-xs font-medium text-success">{t("discount.saved", { amount: formatUsd((job as JobWithDetails).discount), label: (job as JobWithDetails).discountLabel ?? "" })}</p>
-                ) : job.status === "completed" || job.status === "cancelled" ? undefined : (
+                ) : job.status === "completed" ? (
+                  <CompletedActions job={job as JobWithDetails} onRate={() => setRating(job)} />
+                ) : job.status === "cancelled" ? undefined : (
                   <>
                     <Link href={`/messages?with=${job.technicianId}`} className={buttonClasses({ variant: "outline", size: "sm" })}><MessageCircle className="size-3.5" /> {t("action.chat")}</Link>
                     <Link href={`/technicians/${job.technicianId}`} className={buttonClasses({ variant: "outline", size: "sm" })}><Phone className="size-3.5" /> {t("action.call")}</Link>
@@ -117,6 +120,29 @@ export function CustomerJobs({ jobs, photos = {}, origin }: { jobs: Job[]; photo
         </div>
       </div>
       {cancelling && <CancelRequestDialog job={cancelling} open onClose={() => setCancelling(undefined)} />}
+      {rating && <RateJobDialog job={rating} open onClose={() => setRating(undefined)} />}
     </>
+  );
+}
+
+/** A confirmed job: what the customer saved, and their rating (or a button to rate). */
+function CompletedActions({ job, onRate }: { job: JobWithDetails; onRate: () => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+      {job.discount > 0 && (
+        <p className="text-xs font-medium text-success">{t("discount.saved", { amount: formatUsd(job.discount), label: job.discountLabel ?? "" })}</p>
+      )}
+      {job.customerRating ? (
+        <div className="min-w-0 text-xs text-ink-muted">
+          <span className="inline-flex items-center gap-1.5">{t("rate.yours")} <Stars value={job.customerRating} /></span>
+          {job.customerReview && <p className="mt-0.5 line-clamp-2 italic">“{job.customerReview}”</p>}
+        </div>
+      ) : (
+        <button type="button" onClick={onRate} className={buttonClasses({ size: "sm" }) + " ml-auto"}>
+          <Star className="size-3.5" /> {t("rate.button", { name: job.technicianName || t("cancel.theTechnician") })}
+        </button>
+      )}
+    </div>
   );
 }
