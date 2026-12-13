@@ -1,6 +1,6 @@
 import {
   BadgeCheck, BarChart3, BellRing, UserPlus, BriefcaseBusiness, CreditCard, FileStack, Gauge, IdCard, KeyRound, LayoutGrid, ListChecks, MapPinned,
-  Megaphone, Receipt, ScrollText, Settings, ShieldUser, TicketPercent, Users,
+  Megaphone, MessagesSquare, Receipt, ScrollText, Settings, ShieldUser, TicketPercent, Users,
 } from "lucide-react";
 import { can, type AdminRole, type Permission } from "@fixnear/core";
 import type { NavSection } from "@fixnear/ui";
@@ -18,6 +18,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     { href: "/technicians", label: "Technician map", icon: <MapPinned />, perm: "technicians.manage" },
     { href: "/technician-info", label: "Technician info", icon: <IdCard />, perm: "technicians.manage" },
     { href: "/jobs", label: "Jobs", icon: <BriefcaseBusiness />, perm: "jobs.manage" },
+    { href: "/chats", label: "Chats", icon: <MessagesSquare />, perm: "chats.monitor" },
     { href: "/categories", label: "Categories", icon: <LayoutGrid />, perm: "categories.manage" },
   ] },
   { title: "Verification", items: [

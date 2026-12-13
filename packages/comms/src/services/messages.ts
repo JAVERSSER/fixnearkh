@@ -83,15 +83,14 @@ export async function markConversationRead(supabase: SupabaseClient, conversatio
   if (error) throw new Error(error.message);
 }
 
-/** Deletes one of the signer's own messages for both people, then its file (if any). */
-export async function deleteMessage(supabase: SupabaseClient, id: string, bucket: "voice-messages" | "chat-media") {
-  const { data, error } = await supabase.rpc("delete_message", { p_id: id });
+/**
+ * Deletes one of the signer's own messages for both people.
+ * Since migration 0031 the database keeps a copy (and its file) for admins,
+ * and the two people in the chat can no longer open the file, so the file is left in Storage.
+ */
+export async function deleteMessage(supabase: SupabaseClient, id: string, _bucket: "voice-messages" | "chat-media") {
+  const { error } = await supabase.rpc("delete_message", { p_id: id });
   if (error) throw new Error(error.message);
-  const path = data as string | null;
-  if (!path) return;
-  // The message is already gone; a file left behind is only wasted space.
-  const { error: fileError } = await supabase.storage.from(bucket).remove([path]);
-  if (fileError) console.warn("[comms] delete file", fileError.message);
 }
 
 /** Short-lived links to private photos and videos, keyed by storage path. */

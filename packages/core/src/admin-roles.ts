@@ -6,18 +6,18 @@ export type AdminRole = "super_admin" | "verification_staff" | "customer_support
 
 export type Permission =
   | "dashboard.view" | "analytics.view"
-  | "customers.manage" | "technicians.manage" | "jobs.manage" | "categories.manage"
+  | "customers.manage" | "technicians.manage" | "jobs.manage" | "categories.manage" | "chats.monitor"
   | "verification.review" | "verification.requirements"
   | "finance.view" | "finance.settle" | "commission.configure"
   | "marketing.manage"
   | "admins.manage" | "settings.manage" | "audit.view";
 
-const ALL: Permission[] = ["dashboard.view", "analytics.view", "customers.manage", "technicians.manage", "jobs.manage", "categories.manage", "verification.review", "verification.requirements", "finance.view", "finance.settle", "commission.configure", "marketing.manage", "admins.manage", "settings.manage", "audit.view"];
+const ALL: Permission[] = ["dashboard.view", "analytics.view", "customers.manage", "technicians.manage", "jobs.manage", "categories.manage", "chats.monitor", "verification.review", "verification.requirements", "finance.view", "finance.settle", "commission.configure", "marketing.manage", "admins.manage", "settings.manage", "audit.view"];
 
 export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
   super_admin: ALL,
   verification_staff: ["dashboard.view", "technicians.manage", "verification.review"],
-  customer_support: ["dashboard.view", "customers.manage", "technicians.manage", "jobs.manage"],
+  customer_support: ["dashboard.view", "customers.manage", "technicians.manage", "jobs.manage", "chats.monitor"],
   operations_staff: ["dashboard.view", "analytics.view", "technicians.manage", "jobs.manage", "categories.manage", "verification.requirements"],
   finance_staff: ["dashboard.view", "analytics.view", "finance.view", "finance.settle"],
   marketing_staff: ["dashboard.view", "analytics.view", "marketing.manage"],

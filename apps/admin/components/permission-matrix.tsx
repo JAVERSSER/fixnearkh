@@ -6,7 +6,7 @@ import { Card, Chip } from "@fixnear/ui";
 
 const LABEL: Record<string, string> = {
   "dashboard.view": "View dashboard", "analytics.view": "View analytics",
-  "customers.manage": "Manage customers", "technicians.manage": "Manage technicians", "jobs.manage": "Manage jobs", "categories.manage": "Manage categories",
+  "customers.manage": "Manage customers", "technicians.manage": "Manage technicians", "jobs.manage": "Manage jobs", "categories.manage": "Manage categories", "chats.monitor": "Read customer ↔ technician chats",
   "verification.review": "Review verification", "verification.requirements": "Edit requirements",
   "finance.view": "View finance", "finance.settle": "Record settlements", "commission.configure": "Set commission rate",
   "marketing.manage": "Manage promotions & coupons",
@@ -16,7 +16,7 @@ const LABEL: Record<string, string> = {
 /** Permission areas, matching the sidebar sections. */
 const AREAS: { label: string; prefixes: string[] }[] = [
   { label: "Overview", prefixes: ["dashboard", "analytics"] },
-  { label: "Marketplace", prefixes: ["customers", "technicians", "jobs", "categories"] },
+  { label: "Marketplace", prefixes: ["customers", "technicians", "jobs", "categories", "chats"] },
   { label: "Verification", prefixes: ["verification"] },
   { label: "Finance", prefixes: ["finance", "commission"] },
   { label: "Marketing", prefixes: ["marketing"] },

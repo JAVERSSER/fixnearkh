@@ -447,18 +447,20 @@ const AUDIT_ACTION: Record<string, string> = {
   "technician.application_rejected": "Rejected technician",
   "subscription.payment_recorded": "Recorded subscription payment",
   "subscription.paid_online": "Subscription paid online",
+  "chat.viewed": "Opened a chat",
   "attention.snoozed": "Snoozed item",
   "attention.handled": "Marked item handled",
   "attention.cleared": "Brought item back",
 };
 
 /** Filter groups for the Admin actions table, by action prefix. */
-export const AUDIT_GROUPS = ["Sign-ins", "Admin access", "Technicians", "Subscriptions", "Needs attention", "Other"] as const;
+export const AUDIT_GROUPS = ["Sign-ins", "Admin access", "Technicians", "Subscriptions", "Needs attention", "Chats", "Other"] as const;
 function auditGroup(action: string): (typeof AUDIT_GROUPS)[number] {
   if (action === "admin.signed_in") return "Sign-ins";
   if (action.startsWith("admin.")) return "Admin access";
   if (action.startsWith("technician.")) return "Technicians";
   if (action.startsWith("subscription.")) return "Subscriptions";
+  if (action.startsWith("chat.")) return "Chats";
   if (action.startsWith("attention.")) return "Needs attention";
   return "Other";
 }
