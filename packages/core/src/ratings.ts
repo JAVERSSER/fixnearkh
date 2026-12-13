@@ -80,3 +80,9 @@ export function recentMonthKeys(key: string, count: number) {
 export function monthLabel(key: string, locale: "en" | "km" = "en") {
   return new Intl.DateTimeFormat(locale === "km" ? "km-KH" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-01T00:00:00Z`));
 }
+
+/** The month after `key`, e.g. "2026-12" → "2027-01". */
+export function nextMonthKey(key: string) {
+  const [y, m] = key.split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
+}

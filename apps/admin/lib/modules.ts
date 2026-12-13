@@ -448,6 +448,7 @@ const AUDIT_ACTION: Record<string, string> = {
   "subscription.payment_recorded": "Recorded subscription payment",
   "subscription.paid_online": "Subscription paid online",
   "chat.viewed": "Opened a chat",
+  "rewards.top_n_changed": "Changed number of reward winners",
   "attention.snoozed": "Snoozed item",
   "attention.handled": "Marked item handled",
   "attention.cleared": "Brought item back",

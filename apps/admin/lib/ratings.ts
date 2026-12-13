@@ -63,3 +63,11 @@ export async function getRatingsMonth(month: string): Promise<{ ready: boolean; 
     })),
   };
 }
+
+/** How many technicians get a reward in `month` ("YYYY-MM"), or null before 0032 is run. */
+export async function getRewardTopN(month: string): Promise<number | null> {
+  await requirePermission("analytics.view");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("reward_top_n", { p_month: `${month}-01` });
+  return error ? null : Number(data);
+}

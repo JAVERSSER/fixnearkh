@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Award, MessageSquareText, Star, ThumbsDown, Trophy } from "lucide-react";
-import { REWARD_MIN_RATINGS, can, currentMonthKey, monthLabel, parseMonthKey, recentMonthKeys, type LeaderboardEntry } from "@fixnear/core";
+import { REWARD_MIN_RATINGS, can, currentMonthKey, monthLabel, nextMonthKey, parseMonthKey, recentMonthKeys, type LeaderboardEntry } from "@fixnear/core";
 import { Avatar, Card, CardHeader, EmptyState, StatCard, Stars, cn } from "@fixnear/ui";
 import { ModulePage, Stats } from "@/components/module-page";
 import { RecordTable } from "@/components/record-table";
 import { RewardCount } from "@/components/reward-count";
 import { getCurrentAdmin } from "@/lib/data";
-import { getRatingsMonth } from "@/lib/ratings";
+import { getRatingsMonth, getRewardTopN } from "@/lib/ratings";
 
 export const metadata = { title: "Top technicians" };
 
@@ -69,8 +69,14 @@ function Podium({ winners, topN, finished }: { winners: LeaderboardEntry[]; topN
 export default async function TopTechniciansPage({ searchParams }: { searchParams: Promise<{ month?: string | string[] }> }) {
   const params = await searchParams;
   const month = parseMonthKey(params.month);
-  const [{ ready, topN, topNSaved, leaderboard, ratings }, admin] = await Promise.all([getRatingsMonth(month), getCurrentAdmin()]);
   const finished = month < currentMonthKey();
+  // Next month's number, to set it in advance: only on the current month's page.
+  const next = finished ? null : nextMonthKey(month);
+  const [{ ready, topN, topNSaved, leaderboard, ratings }, admin, nextTopN] = await Promise.all([
+    getRatingsMonth(month),
+    getCurrentAdmin(),
+    next ? getRewardTopN(next) : Promise.resolve(null),
+  ]);
   const canEdit = can(admin.role, "settings.manage");
   const winners = leaderboard.filter((e) => e.rank != null && e.rank <= topN);
   const avg = ratings.length ? ratings.reduce((a, r) => a + r.rating, 0) / ratings.length : null;
@@ -85,8 +91,9 @@ export default async function TopTechniciansPage({ searchParams }: { searchParam
       actions={<MonthPicker value={month} />}
     >
       <RewardCount
-        key={`${month}-${topN}`}
-        value={topN}
+        key={`${month}-${topN}-${nextTopN}`}
+        current={{ month, topN }}
+        next={next && nextTopN != null ? { month: next, topN: nextTopN } : undefined}
         editable={canEdit && !finished && topNSaved}
         note={
           finished
@@ -94,7 +101,7 @@ export default async function TopTechniciansPage({ searchParams }: { searchParam
             : !topNSaved
               ? "Run supabase/migrations/0032_reward_top_n.sql to choose how many get a reward."
               : canEdit
-                ? "Choose top 3, 5, 10 or any number up to 50. It applies to this month and the months after; finished months keep their winners."
+                ? "Choose top 3, 5, 10 or any number up to 50, for this month or next month in advance. A month you don't set uses the month before it; finished months keep their winners."
                 : "Set by an admin with the Change settings permission."
         }
       />
