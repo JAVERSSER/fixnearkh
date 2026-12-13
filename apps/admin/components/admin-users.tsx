@@ -17,6 +17,8 @@ export function AdminUsers({ admins, currentUserId }: { admins: AdminUserRow[]; 
   const [error, setError] = useState<string>();
   const [removing, setRemoving] = useState<AdminUserRow>();
   const [roleFilter, setRoleFilter] = useState<AdminRole | null>(null);
+  /** Role picked per admin while the save is in flight, so the select doesn't snap back. */
+  const [saving, setSaving] = useState<Record<string, string>>({});
   const active = admins.filter((a) => a.active);
   const shown = roleFilter ? active.filter((a) => a.role === roleFilter) : active;
   const former = admins.filter((a) => !a.active);
@@ -31,11 +33,14 @@ export function AdminUsers({ admins, currentUserId }: { admins: AdminUserRow[]; 
     });
   }
 
-  function changeRole(a: AdminUserRow, next: string) {
-    start(async () => {
+  async function changeRole(a: AdminUserRow, next: string) {
+    setSaving((s) => ({ ...s, [a.user_id]: next }));
+    try {
       const r = await setAdminRole(a.email, next);
       toast(r.ok ? { tone: "success", title: "Role changed", description: r.message } : { tone: "error", title: "Couldn't change role", description: r.error });
-    });
+    } finally {
+      setSaving(({ [a.user_id]: _, ...rest }) => rest);
+    }
   }
 
   return (
@@ -77,7 +82,7 @@ export function AdminUsers({ admins, currentUserId }: { admins: AdminUserRow[]; 
                   <p className="truncate text-sm font-medium">{a.display_name} {me && <span className="text-2xs font-normal text-ink-subtle">(you)</span>}</p>
                   <p className="truncate text-xs text-ink-muted">{a.email} · last sign-in {a.last_sign_in_at ? formatCreatedAt(a.last_sign_in_at) : "never"}</p>
                 </div>
-                <Select aria-label={`Role for ${a.email}`} wrapperClassName="sm:w-56" value={a.role} disabled={pending} onChange={(e) => changeRole(a, e.target.value)}>
+                <Select aria-label={`Role for ${a.email}`} wrapperClassName="sm:w-56" value={saving[a.user_id] ?? a.role} disabled={a.user_id in saving} onChange={(e) => changeRole(a, e.target.value)}>
                   {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                 </Select>
                 <Button variant="ghost" size="sm" className="text-danger" leftIcon={<UserX className="size-3.5" />} disabled={me || pending} title={me ? "You can't remove your own access" : undefined} onClick={() => setRemoving(a)}>

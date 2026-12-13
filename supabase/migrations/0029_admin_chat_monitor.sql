@@ -30,7 +30,9 @@ returns boolean language sql immutable set search_path = '' as $$
 $$;
 
 -- ---------- 2. Conversation list ----------
-create or replace function public.admin_chat_conversations()
+-- Drop first: 0031 adds columns, and "create or replace" can't change a return type.
+drop function if exists public.admin_chat_conversations();
+create function public.admin_chat_conversations()
 returns table (
   id                uuid,
   customer_id       uuid,

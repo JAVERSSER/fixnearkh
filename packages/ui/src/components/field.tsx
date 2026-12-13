@@ -3,6 +3,7 @@
 import {
   Children,
   isValidElement,
+  memo,
   useCallback,
   useEffect,
   useId,
@@ -107,6 +108,8 @@ export function Select({ label, hint, error, wrapperClassName, className, id: id
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
   const typed = useRef({ text: "", at: 0 });
+  /** Only keyboard moves scroll the list; hover must not, or the list jumps under the pointer. */
+  const scrollToActive = useRef(false);
 
   const setTriggerRef = (el: HTMLButtonElement | null) => {
     triggerRef.current = el;
@@ -141,6 +144,7 @@ export function Select({ label, hint, error, wrapperClassName, className, id: id
     place();
     const idx = options.findIndex((o) => o.value === current);
     setActive(idx >= 0 ? idx : enabledIdx(0, 1));
+    scrollToActive.current = true;
     setOpen(true);
   };
   const closeList = (focus = true) => {
@@ -157,27 +161,41 @@ export function Select({ label, hint, error, wrapperClassName, className, id: id
     closeList();
   };
 
-  // Close on outside click, keep position on scroll/resize.
+  // Close on outside click, keep position on page scroll/resize (at most once a frame).
   useEffect(() => {
     if (!open) return;
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; place(); });
+    };
+    const onScroll = (e: Event) => {
+      // Scrolling the list itself doesn't move it.
+      if (listRef.current?.contains(e.target as Node)) return;
+      schedule();
+    };
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
       if (!triggerRef.current?.contains(t) && !listRef.current?.contains(t)) closeList(false);
     };
     window.addEventListener("pointerdown", onDown);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", onScroll, { capture: true });
     };
   }, [open, place]);
 
-  // Keep the highlighted option in view.
+  // Keep the highlighted option in view when it was moved by keyboard.
   useEffect(() => {
-    if (open && active >= 0) listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
+    if (!open || active < 0 || !scrollToActive.current) return;
+    scrollToActive.current = false;
+    listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
+
+  const hover = useCallback((i: number) => setActive(i), []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -188,6 +206,7 @@ export function Select({ label, hint, error, wrapperClassName, className, id: id
       }
       return;
     }
+    if (e.key !== "Enter" && e.key !== " ") scrollToActive.current = true;
     switch (e.key) {
       case "ArrowDown": e.preventDefault(); setActive((i) => enabledIdx((i + 1) % options.length, 1)); break;
       case "ArrowUp": e.preventDefault(); setActive((i) => enabledIdx((i - 1 + options.length) % options.length, -1)); break;
@@ -208,6 +227,9 @@ export function Select({ label, hint, error, wrapperClassName, className, id: id
   };
 
   const sm = size === "sm";
+  // Rows are memoised: give them a stable handle to the latest `choose`.
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
 
   return (
     <FieldShell label={label} hint={hint} error={error} id={id} required={required} className={wrapperClassName}>
@@ -268,31 +290,19 @@ export function Select({ label, hint, error, wrapperClassName, className, id: id
                 style={{ position: "fixed", left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: pos.width, maxHeight: pos.maxHeight, transformOrigin: pos.top !== undefined ? "top" : "bottom" }}
                 className="z-[1000] touch-pan-y overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-1 shadow-float"
               >
-                {options.map((o, i) => {
-                  const isSel = o.value === current;
-                  return (
-                    <li
-                      key={`${o.value}-${i}`}
-                      id={`${id}-opt-${i}`}
-                      data-index={i}
-                      role="option"
-                      aria-selected={isSel}
-                      aria-disabled={o.disabled || undefined}
-                      onPointerMove={() => !o.disabled && setActive(i)}
-                      onClick={() => choose(o)}
-                      className={cn(
-                        "flex select-none items-center gap-2 rounded-lg py-2 pl-2.5 pr-2 text-ink",
-                        sm ? "text-xs" : "text-sm",
-                        o.disabled ? "cursor-default text-ink-subtle" : "cursor-pointer",
-                        i === active && !o.disabled && "bg-mint-soft",
-                        isSel && "font-semibold text-brand",
-                      )}
-                    >
-                      <span className="min-w-0 flex-1 truncate">{o.label}</span>
-                      <Check aria-hidden className={cn("size-4 shrink-0 text-brand", !isSel && "invisible")} />
-                    </li>
-                  );
-                })}
+                {options.map((o, i) => (
+                  <SelectRow
+                    key={`${o.value}-${i}`}
+                    id={`${id}-opt-${i}`}
+                    index={i}
+                    option={o}
+                    selected={o.value === current}
+                    active={i === active}
+                    sm={sm}
+                    onHover={hover}
+                    onChooseRef={chooseRef}
+                  />
+                ))}
               </motion.ul>
             )}
           </AnimatePresence>,
@@ -301,6 +311,40 @@ export function Select({ label, hint, error, wrapperClassName, className, id: id
     </FieldShell>
   );
 }
+
+/** One dropdown row; memoised so hovering only re-renders the two rows that change. */
+const SelectRow = memo(function SelectRow({ id, index, option: o, selected, active, sm, onHover, onChooseRef }: {
+  id: string;
+  index: number;
+  option: SelectOption;
+  selected: boolean;
+  active: boolean;
+  sm: boolean;
+  onHover: (i: number) => void;
+  onChooseRef: { current: (o: SelectOption) => void };
+}) {
+  return (
+    <li
+      id={id}
+      data-index={index}
+      role="option"
+      aria-selected={selected}
+      aria-disabled={o.disabled || undefined}
+      onPointerEnter={() => !o.disabled && !active && onHover(index)}
+      onClick={() => onChooseRef.current(o)}
+      className={cn(
+        "flex select-none items-center gap-2 rounded-lg py-2 pl-2.5 pr-2 text-ink",
+        sm ? "text-xs" : "text-sm",
+        o.disabled ? "cursor-default text-ink-subtle" : "cursor-pointer",
+        active && !o.disabled && "bg-mint-soft",
+        selected && "font-semibold text-brand",
+      )}
+    >
+      <span className="min-w-0 flex-1 truncate">{o.label}</span>
+      <Check aria-hidden className={cn("size-4 shrink-0 text-brand", !selected && "invisible")} />
+    </li>
+  );
+});
 
 export function Textarea({ label, hint, error, wrapperClassName, className, id: idProp, ref, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & Common & { ref?: Ref<HTMLTextAreaElement> }) {
   const auto = useId();
