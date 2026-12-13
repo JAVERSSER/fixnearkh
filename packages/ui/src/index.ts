@@ -8,6 +8,7 @@ export * from "./components/card";
 export * from "./components/avatar";
 export * from "./components/status-badge";
 export * from "./components/rating";
+export * from "./components/star-input";
 export * from "./components/verified-badge";
 export * from "./components/logo";
 export * from "./components/states";

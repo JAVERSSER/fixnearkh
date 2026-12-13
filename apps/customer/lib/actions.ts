@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { REQUEST_PLACEHOLDER, canCustomerCancel, getCategory, haversineKm, type CategorySlug, type JobRow } from "@fixnear/core";
+import { RATING_COMMENT_MAX, REQUEST_PLACEHOLDER, canCustomerCancel, getCategory, haversineKm, type CategorySlug, type JobRow } from "@fixnear/core";
 import { createClient } from "@fixnear/supabase/server";
 import { CURRENT_CUSTOMER, getDefaultOrigin, getOpenJobWithTechnician, getTechnicianProfile } from "./data";
 import { serviceRequestSchema, type ServiceRequestInput } from "./request-schema";
@@ -182,6 +182,25 @@ export async function cancelServiceRequest(jobId: string, reason: string): Promi
     return { ok: false, error: error.message };
   }
 
+  revalidatePath("/bookings");
+  return { ok: true, data: undefined };
+}
+
+/**
+ * The customer rates the technician for a completed job (once): 1–5 stars and
+ * an optional comment. The database checks ownership and status, adds it to the
+ * technician's public reviews and updates their average (0030_job_ratings.sql).
+ */
+export async function rateJob(jobId: string, stars: number, comment?: string): Promise<ActionResult> {
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { ok: false, error: "Choose 1 to 5 stars." };
+  const text = (comment ?? "").trim();
+  if (text.length > RATING_COMMENT_MAX) return { ok: false, error: `Comment is too long (${RATING_COMMENT_MAX} characters max).` };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rate_job", { p_job_id: jobId, p_customer_id: CURRENT_CUSTOMER.id, p_rating: stars, p_comment: text || null });
+  if (error) {
+    if (error.code === "PGRST202") return { ok: false, error: "Ratings aren't set up yet. Run supabase/migrations/0030_job_ratings.sql." };
+    return { ok: false, error: error.message };
+  }
   revalidatePath("/bookings");
   return { ok: true, data: undefined };
 }

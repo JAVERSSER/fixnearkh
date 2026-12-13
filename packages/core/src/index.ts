@@ -9,3 +9,4 @@ export * from "./admin-roles";
 export * from "./db";
 export * from "./request";
 export * from "./subscription";
+export * from "./ratings";

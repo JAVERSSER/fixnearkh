@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Banknote, Check, FileText, Hourglass, MessageCircle, Navigation, X } from "lucide-react";
 import { TECHNICIAN_ACTION_LABEL, TECHNICIAN_DECLINE_REASONS, formatUsd, isPlaceholder, nextTechnicianStep, parseCoordinates } from "@fixnear/core";
-import { Button, QuickReasonDialog, buttonClasses, useToast } from "@fixnear/ui";
+import { Button, QuickReasonDialog, Stars, buttonClasses, useToast } from "@fixnear/ui";
 import { useLocale } from "@fixnear/ui/i18n";
 import { useJobs, type BoardJob } from "./jobs-provider";
 import { CompletionModal, QuoteModal } from "./job-dialogs";
@@ -99,6 +99,15 @@ export function JobActions({ job }: { job: BoardJob }) {
           <p className="w-full text-xs text-ink-muted">
             {t("tj.discountNote", { label: job.discountLabel ?? "", amount: formatUsd(job.amount - job.discount), discount: formatUsd(job.discount) })}
           </p>
+        )}
+        {job.status === "completed" && (
+          <div className="w-full rounded-lg bg-bg px-3 py-2 text-xs">
+            <p className="flex items-center gap-1.5 text-ink-muted">
+              {t("rate.customerGave")}:{" "}
+              {job.customerRating ? <Stars value={job.customerRating} /> : <span className="text-ink-subtle">{t("rate.notYet")}</span>}
+            </p>
+            {job.customerReview && <p className="mt-1 italic text-ink">“{job.customerReview}”</p>}
+          </div>
         )}
         {job.cashReceived ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success"><Banknote className="size-4" /> {t("tj.cashReceived")}</span>
